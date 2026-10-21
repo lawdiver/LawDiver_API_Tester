@@ -7,6 +7,17 @@ Never connects to any LawDiver production database.
 
 from __future__ import annotations
 
+# Double-clicking this file used to exit immediately: the relative imports
+# below are only valid when Python loads the file as part of the app package,
+# so the console flashed and closed. Hand the launch to run.py instead.
+if __name__ == "__main__" and not __package__:
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    _root = Path(__file__).resolve().parents[1]
+    raise SystemExit(subprocess.call([sys.executable, str(_root / "run.py")]))
+
 import json
 import os
 import re
@@ -20,7 +31,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import db, formatters
-from .lawdiver_client import LawDiverApiError, LawDiverClient
+from .lawdiver_client import LawDiverApiError, LawDiverClient, real_api_key_from_env
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env", override=False)
@@ -280,10 +291,11 @@ FUNCTIONS: list[dict[str, Any]] = [
 ]
 
 
-def _client() -> LawDiverClient:
+def _client(*, require_key: bool = True) -> LawDiverClient:
     return LawDiverClient(
         user_agent="LawDiver-APITester/1.0 (+local; python)",
         timeout=120.0,
+        require_key=require_key,
     )
 
 
@@ -400,7 +412,7 @@ def _reference_options() -> dict[str, Any]:
     states: list[dict[str, str]] = []
     circuits: list[dict[str, str]] = []
     try:
-        with _client() as client:
+        with _client(require_key=False) as client:
             payload = client.jurisdictions()
         for s in payload.get("states") or []:
             if isinstance(s, dict) and s.get("code"):
@@ -431,9 +443,7 @@ def _reference_options() -> dict[str, Any]:
 
 @app.get("/api/functions")
 def list_functions() -> dict[str, Any]:
-    key_set = bool(
-        (os.environ.get("LAWDIVER_API_KEY") or os.environ.get("LAWDIVER_AGENT_API_KEY") or "").strip()
-    )
+    key_set = bool(real_api_key_from_env())
     return {
         "functions": FUNCTIONS,
         "keyConfigured": key_set,
@@ -470,7 +480,8 @@ def run_function(body: RunBody) -> dict[str, Any]:
 
     raw: Any = None
     try:
-        with _client() as client:
+        public = body.functionId in {"discovery", "jurisdictions"}
+        with _client(require_key=not public) as client:
             if body.functionId == "discovery":
                 wire_request = _wire(method="GET", path="", notes="Unauthenticated discovery document")
                 # discovery hits base URL with no trailing path beyond /api/v1

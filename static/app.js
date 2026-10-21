@@ -165,7 +165,8 @@ function fieldHtml(field, values) {
   if (field.type === "file") {
     return `<div class="field" data-field="${esc(field.name)}">
       <label for="${id}">${esc(field.label)}</label>
-      <input type="file" id="${id}" name="${esc(field.name)}" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" ${req} />
+      <input type="file" id="${id}" name="${esc(field.name)}" ${req} />
+      <div class="hint file-note" data-file-note="${esc(field.name)}"></div>
       ${hint}
     </div>`;
   }
@@ -205,14 +206,40 @@ function renderForm() {
     `<p class="empty">No inputs needed — click Run.</p>`;
 
   for (const field of state.selected.fields || []) {
-    if (!field.drivesVisibility) continue;
     const input = el.form.querySelector(`[name="${field.name}"]`);
     if (!input) continue;
+    if (field.type === "file") {
+      input.addEventListener("change", () => noteChosenFile(input, field.name));
+      continue;
+    }
+    if (!field.drivesVisibility) continue;
     input.addEventListener("change", () => {
       snapshotFormValues();
       renderForm();
     });
   }
+}
+
+function briefFileOk(name) {
+  return /\.(pdf|docx|doc)$/i.test(name || "");
+}
+
+function noteChosenFile(input, fieldName) {
+  const note = el.form.querySelector(`[data-file-note="${fieldName}"]`);
+  if (!note) return;
+  const file = input.files?.[0];
+  if (!file) {
+    note.textContent = "";
+    note.className = "hint file-note";
+    return;
+  }
+  if (briefFileOk(file.name)) {
+    note.textContent = `Selected ${file.name}`;
+    note.className = "hint file-note";
+    return;
+  }
+  note.textContent = `${file.name} is not a brief. Cite check reads PDF and Word files only — a Python file is not uploaded.`;
+  note.className = "hint file-note tone-danger";
 }
 
 function selectFunction(id) {
@@ -579,6 +606,11 @@ async function runSelected(event) {
     let res;
     if (state.selected.id === "document_cite_check") {
       if (!inputs.file) throw new Error("Choose a PDF or Word file.");
+      if (!briefFileOk(inputs.file.name)) {
+        throw new Error(
+          `${inputs.file.name} is not a brief. Choose a PDF or Word file. A Python file cannot be cite-checked.`
+        );
+      }
       const fd = new FormData();
       fd.append("file", inputs.file);
       fd.append("emails", inputs.emails || "");
@@ -729,7 +761,7 @@ async function boot() {
   state.reference = data.reference || { states: [], circuits: [] };
   el.status.textContent = state.keyConfigured
     ? `Key configured · ${state.baseUrl}`
-    : "No API key in .env";
+    : "No API key yet — paste one into .env and restart";
   el.status.className = `status-pill ${state.keyConfigured ? "ok" : "bad"}`;
   renderNav();
   const search = state.functions.find((f) => f.id === "search");

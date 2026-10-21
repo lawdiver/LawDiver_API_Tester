@@ -27,19 +27,38 @@ def _load_env() -> None:
             load_dotenv(candidate, override=False)
 
 
-def _resolve_api_key(explicit: Optional[str] = None) -> str:
-    if explicit:
-        return explicit
+def is_real_api_key(value: str) -> bool:
+    """False for a blank key and for the placeholder shipped in .env.example."""
+    text = (value or "").strip()
+    if not text:
+        return False
+    lowered = text.lower()
+    if "xxxx" in lowered or "your_real_key" in lowered:
+        return False
+    return True
+
+
+def real_api_key_from_env() -> str:
     _load_env()
-    key = (
-        os.environ.get("LAWDIVER_API_KEY")
-        or os.environ.get("LAWDIVER_AGENT_API_KEY")
-        or os.environ.get("LAWTOOLS_API_KEY")
-        or ""
-    ).strip()
+    for name in ("LAWDIVER_API_KEY", "LAWDIVER_AGENT_API_KEY", "LAWTOOLS_API_KEY"):
+        value = (os.environ.get(name) or "").strip()
+        if is_real_api_key(value):
+            return value
+    return ""
+
+
+def _resolve_api_key(explicit: Optional[str] = None) -> str:
+    if explicit is not None and explicit.strip():
+        if is_real_api_key(explicit):
+            return explicit.strip()
+        raise RuntimeError(
+            "That API key is still the placeholder from .env.example. "
+            "Paste a real key from https://lawdiver.com/account/api-keys into .env and restart."
+        )
+    key = real_api_key_from_env()
     if not key:
         raise RuntimeError(
-            "Missing API key. Set LAWDIVER_API_KEY or LAWDIVER_AGENT_API_KEY. "
+            "Missing API key. Paste LAWDIVER_API_KEY into .env. "
             "Create a key at https://lawdiver.com/account/api-keys"
         )
     return key
@@ -68,16 +87,22 @@ class LawDiverClient:
         base_url: Optional[str] = None,
         timeout: float = 60.0,
         user_agent: Optional[str] = None,
+        require_key: bool = True,
     ) -> None:
-        self.api_key = _resolve_api_key(api_key)
+        if require_key:
+            self.api_key = _resolve_api_key(api_key)
+        elif api_key and is_real_api_key(api_key):
+            self.api_key = api_key.strip()
+        else:
+            self.api_key = real_api_key_from_env()
         self.base_url = (base_url or os.environ.get("LAWDIVER_API_BASE") or DEFAULT_BASE).rstrip("/")
         self.user_agent = user_agent or DEFAULT_USER_AGENT
+        headers = {"User-Agent": self.user_agent}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
         self._client = httpx.Client(
             base_url=self.base_url,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "User-Agent": self.user_agent,
-            },
+            headers=headers,
             timeout=timeout,
         )
 

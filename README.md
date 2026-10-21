@@ -10,7 +10,7 @@ This repository is a **standalone tester app**. It is not the official API itsel
 | **API docs** | [lawdiver.com/docs/api](https://lawdiver.com/docs/api) |
 | **Get an API key** | [lawdiver.com/account/api-keys](https://lawdiver.com/account/api-keys) |
 | **Official examples pack** | [lawdiver/LawDiver_api](https://github.com/lawdiver/LawDiver_api) |
-| **This tester (local UI)** | Open **http://127.0.0.1:8765/** after starting the app (see below) |
+| **This tester (local UI)** | `python run.py`, then the address it prints (usually **http://127.0.0.1:8765/**) |
 | **Base URL** | `https://lawdiver.com/api/v1` |
 
 ---
@@ -76,58 +76,26 @@ git clone https://github.com/lawdiver/LawDiver_API_Tester.git
 cd LawDiver_API_Tester
 ```
 
-### 2. Create a virtualenv and install dependencies
-
-**Windows (PowerShell)**
+### 2. Start it
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-**macOS / Linux**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 3. Configure your API key
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and set **either** (or both) of:
-
-```env
-LAWDIVER_API_KEY=ld_live_your_real_key_here
-# optional alias also accepted by the client:
-LAWDIVER_AGENT_API_KEY=ld_live_your_real_key_here
-
-# leave this alone unless LawDiver gives you a different base:
-LAWDIVER_API_BASE=https://lawdiver.com/api/v1
-```
-
-`.env` is listed in `.gitignore`. Do not commit it.
-
-### 4. Start the app
-
-```bash
 python run.py
 ```
 
-Or:
+The first run does the setup itself:
 
-```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8765
+1. Creates `.venv` and installs `requirements.txt`
+2. Copies `.env.example` to `.env` if you do not have one yet
+3. Opens the tester in your browser
+
+If port 8765 is already taken, it prints the port it actually used. Discovery and the jurisdiction list work before you add a key. Paste a real key into `.env` and start `python run.py` again before calling the other endpoints.
+
+```env
+LAWDIVER_API_KEY=ld_live_your_real_key_here
+LAWDIVER_API_BASE=https://lawdiver.com/api/v1
 ```
 
-### 5. Open the tester
-
-**http://127.0.0.1:8765/**
+`.env` is gitignored. The `xxxx` placeholder in `.env.example` is not a key.
 
 You should see a status pill like `Key configured · https://lawdiver.com/api/v1`. Pick **Case search** (or any menu item), fill the form, and click **Run**.
 
@@ -253,7 +221,7 @@ Stack: **Python + FastAPI + httpx** serving a small static UI. No React build st
 
 | Symptom | Likely cause |
 | --- | --- |
-| Status: “No API key in .env” | Missing/empty `LAWDIVER_API_KEY` / `LAWDIVER_AGENT_API_KEY` |
+| Status: “No API key yet” | `.env` is missing a real key, or it still has the `xxxx` placeholder. Paste a key and restart. |
 | `invalid_api_key` | Wrong/revoked key — create a new one at [/account/api-keys](https://lawdiver.com/account/api-keys) |
 | `invalid_request` on search + state | Empty or non-USPS state for `one_state*` — use the dropdown |
 | `rate_limited` | Over ~60/min — wait for the banner countdown |
