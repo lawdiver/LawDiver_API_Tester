@@ -73,7 +73,7 @@ def _ensure_env() -> None:
         return
     env_path.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
     print("Created .env from .env.example.")
-    print("Paste your key from https://lawdiver.com/account/api-keys into .env, then restart.")
+    print("Paste your key from https://lawdiver.com/account?tab=api-keys into .env, then restart.")
 
 
 def _port_free(port: int) -> bool:

@@ -8,7 +8,7 @@ This repository is a **standalone tester app**. It is not the official API itsel
 | --- | --- |
 | **Product** | [lawdiver.com/products/api](https://lawdiver.com/products/api) |
 | **API docs** | [lawdiver.com/docs/api](https://lawdiver.com/docs/api) |
-| **Get an API key** | [lawdiver.com/account/api-keys](https://lawdiver.com/account/api-keys) |
+| **Get an API key** | [lawdiver.com/account?tab=api-keys](https://lawdiver.com/account?tab=api-keys) |
 | **Official examples pack** | [lawdiver/LawDiver_api](https://github.com/lawdiver/LawDiver_api) |
 | **This tester (local UI)** | `python run.py`, then the address it prints (usually **http://127.0.0.1:8765/**) |
 | **Base URL** | `https://lawdiver.com/api/v1` |
@@ -53,12 +53,12 @@ It is useful if you are:
 
 - Python **3.10+**
 - A LawDiver account with a verified email  
-- An API key from [Account → API keys](https://lawdiver.com/account/api-keys)
+- An API key from [Account → API keys](https://lawdiver.com/account?tab=api-keys)
 
 ### Create a LawDiver API key (about five minutes)
 
 1. Sign up at [https://lawdiver.com](https://lawdiver.com) and **verify your email**.  
-2. Open **[Account → API keys](https://lawdiver.com/account/api-keys)**.  
+2. Open **[Account → API keys](https://lawdiver.com/account?tab=api-keys)**.  
 3. **Create a key**. It is shown **exactly once**. Only a hash is stored server-side; if you lose it, revoke and create another.  
 4. Keys look like: `ld_live_xxxxxxxxxxxxxxxxxxxx`.  
 5. Treat the key as a **server-side secret**. Never put it in frontend bundles, screenshots, issues, or this git repo.
@@ -222,7 +222,7 @@ Stack: **Python + FastAPI + httpx** serving a small static UI. No React build st
 | Symptom | Likely cause |
 | --- | --- |
 | Status: “No API key yet” | `.env` is missing a real key, or it still has the `xxxx` placeholder. Paste a key and restart. |
-| `invalid_api_key` | Wrong/revoked key — create a new one at [/account/api-keys](https://lawdiver.com/account/api-keys) |
+| `invalid_api_key` | Wrong/revoked key — create a new one at [/account?tab=api-keys](https://lawdiver.com/account?tab=api-keys) |
 | `invalid_request` on search + state | Empty or non-USPS state for `one_state*` — use the dropdown |
 | `rate_limited` | Over ~60/min — wait for the banner countdown |
 | `Non-JSON … HTTP 504` | Transient gateway timeout — retry (client auto-retries once) |
@@ -245,11 +245,11 @@ curl "https://lawdiver.com/api/v1/usage?days=7" \
 ## Related links
 
 - **LawDiver home:** [https://lawdiver.com](https://lawdiver.com)  
-- **Caselaw / CaseDiver search (product):** [https://lawdiver.com/casediver](https://lawdiver.com/casediver)  
-- **CiteDiver:** [https://lawdiver.com/products/citediver](https://lawdiver.com/products/citediver)  
+- **Caselaw search:** [https://lawdiver.com/caselaw](https://lawdiver.com/caselaw)  
+- **CiteCheck:** [https://lawdiver.com/products/citecheck](https://lawdiver.com/products/citecheck)  
 - **API product page:** [https://lawdiver.com/products/api](https://lawdiver.com/products/api)  
 - **API documentation:** [https://lawdiver.com/docs/api](https://lawdiver.com/docs/api)  
-- **Create / revoke API keys:** [https://lawdiver.com/account/api-keys](https://lawdiver.com/account/api-keys)  
+- **Create / revoke API keys:** [https://lawdiver.com/account?tab=api-keys](https://lawdiver.com/account?tab=api-keys)  
 - **Official examples (TS / Python / cURL):** [https://github.com/lawdiver/LawDiver_api](https://github.com/lawdiver/LawDiver_api)  
 - **MCP (same key):** [https://lawdiver.com/mcp](https://lawdiver.com/mcp)
 

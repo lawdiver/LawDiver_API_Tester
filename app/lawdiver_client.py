@@ -53,13 +53,13 @@ def _resolve_api_key(explicit: Optional[str] = None) -> str:
             return explicit.strip()
         raise RuntimeError(
             "That API key is still the placeholder from .env.example. "
-            "Paste a real key from https://lawdiver.com/account/api-keys into .env and restart."
+            "Paste a real key from https://lawdiver.com/account?tab=api-keys into .env and restart."
         )
     key = real_api_key_from_env()
     if not key:
         raise RuntimeError(
             "Missing API key. Paste LAWDIVER_API_KEY into .env. "
-            "Create a key at https://lawdiver.com/account/api-keys"
+            "Create a key at https://lawdiver.com/account?tab=api-keys"
         )
     return key
 
